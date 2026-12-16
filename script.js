@@ -1284,11 +1284,18 @@ function mostrarPassoEscolherFamilia() {
     membrosFamiliaSelecionada = [];
 }
 
+function ordenarFamiliasAlfabetico(lista) {
+    const collator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+    return [...lista].sort((a, b) => collator.compare(String(a.nome || ""), String(b.nome || "")));
+}
+
 function renderizarListaFamilias() {
     if (!listaFamiliasConvidadas) return;
     const filtro = (buscaFamilia?.value || "").trim().toLowerCase();
-    const filtradas = familiasConvidadasCache.filter(f =>
-        !filtro || String(f.nome || "").toLowerCase().includes(filtro)
+    const filtradas = ordenarFamiliasAlfabetico(
+        familiasConvidadasCache.filter(f =>
+            !filtro || String(f.nome || "").toLowerCase().includes(filtro)
+        )
     );
 
     listaFamiliasConvidadas.innerHTML = "";

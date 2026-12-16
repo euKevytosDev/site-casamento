@@ -1687,7 +1687,9 @@
             try {
                 const res = await apiFetch("/api/admin/familias");
                 if (!res.ok) throw new Error(await lerErro(res));
-                const lista = await res.json();
+                const lista = (await res.json()).slice().sort((a, b) =>
+                    String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR", { sensitivity: "base" })
+                );
                 if (!lista.length) {
                     box.innerHTML = `<p class="vazio">Nenhuma família cadastrada ainda. Enquanto isso, o site ainda aceita nomes avulsos.</p>`;
                     return;
