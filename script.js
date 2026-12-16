@@ -1202,62 +1202,265 @@ atualizarContador();
    LÓGICA DO MODAL DE CONFIRMAÇÃO DE PRESENÇA
    ======================================================= */
 
-// SELEÇÃO DE ELEMENTOS: Dizemos para o JS quem é quem no HTML usando o ID
-const botaoPresenca = document.getElementById("btn-presenca"); // Captura o botão verde redondo de presença
-const modalPresenca = document.getElementById("modal-presenca"); // Captura a camada escura de fundo do modal
-const botaoFechar = document.getElementById("fechar-modal"); // Captura o botão "X" de fechar dentro do modal
-const formulario = document.getElementById("form-presenca"); // Captura o formulário de dentro do modal
+const botaoPresenca = document.getElementById("btn-presenca");
+const modalPresenca = document.getElementById("modal-presenca");
+const botaoFechar = document.getElementById("fechar-modal");
+const formulario = document.getElementById("form-presenca");
+const subtituloPresenca = document.getElementById("subtitulo-presenca");
+const fluxoPresencaBloqueado = document.getElementById("fluxo-presenca-bloqueado");
+const fluxoPresencaLivre = document.getElementById("fluxo-presenca-livre");
+const passoEscolherFamilia = document.getElementById("passo-escolher-familia");
+const passoMembrosFamilia = document.getElementById("passo-membros-familia");
+const listaFamiliasConvidadas = document.getElementById("lista-familias-convidadas");
+const avisoFamiliasVazio = document.getElementById("aviso-familias-vazio");
+const buscaFamilia = document.getElementById("busca-familia");
+const btnVoltarFamilias = document.getElementById("btn-voltar-familias");
+const nomeFamiliaSelecionada = document.getElementById("nome-familia-selecionada");
+const listaMembrosFamilia = document.getElementById("lista-membros-familia");
+const btnEnviarFamiliaBloqueada = document.getElementById("btn-enviar-familia-bloqueada");
+const btnTextoBloqueada = document.getElementById("btn-texto-bloqueada");
+const spinnerBloqueada = document.getElementById("spinner-bloqueada");
 
-// FUNÇÃO PARA ABRIR O MODAL
+let familiasConvidadasCache = [];
+let modoPresencaBloqueado = false;
+let familiaSelecionadaId = null;
+let membrosFamiliaSelecionada = [];
+
 botaoPresenca.addEventListener("click", () => {
     atualizarPrazoConfirmacao(window.SITE_CONFIG);
     abrirModal(modalPresenca);
-    atualizarInterfaceLista();
+    iniciarFluxoPresenca();
 });
 
-// FUNÇÃO PARA FECHAR O MODAL CLICANDO NO X
 botaoFechar.addEventListener("click", () => {
     fecharModal(modalPresenca);
 });
 
-// FUNÇÃO PARA FECHAR O MODAL CLICANDO FORA DA CAIXA BRANCA
 window.addEventListener("click", (evento) => {
-    // Se o clique do usuário aconteceu na cortina escura e não na caixinha branca de dentro...
     if (evento.target === modalPresenca) {
         fecharModal(modalPresenca);
     }
 });
 
-/*LÓGICA EVOLUÍDA DO FORMULÁRIO DINÂMICO DE FAMÍLIA*/
+async function iniciarFluxoPresenca() {
+    familiaSelecionadaId = null;
+    membrosFamiliaSelecionada = [];
+    if (buscaFamilia) buscaFamilia.value = "";
+    try {
+        const res = await fetch(`${API_BASE}/api/presenca/familias`, {
+            headers: apiHeaders({ Accept: "application/json" })
+        });
+        const corpo = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof corpo === "string" ? corpo : corpo.message || "Erro ao carregar famílias");
+        familiasConvidadasCache = Array.isArray(corpo.familias) ? corpo.familias : [];
+        modoPresencaBloqueado = !!corpo.modoBloqueado && familiasConvidadasCache.length > 0;
+    } catch (_) {
+        modoPresencaBloqueado = false;
+        familiasConvidadasCache = [];
+    }
 
-// 1. CAPTURA DOS NOVOS ELEMENTOS DO HTML
+    if (modoPresencaBloqueado) {
+        fluxoPresencaBloqueado?.classList.remove("escondido");
+        fluxoPresencaLivre?.classList.add("escondido");
+        if (subtituloPresenca) {
+            subtituloPresenca.textContent = "Selecione sua família na lista. Só entram os nomes que o casal convidou.";
+        }
+        mostrarPassoEscolherFamilia();
+        renderizarListaFamilias();
+    } else {
+        fluxoPresencaBloqueado?.classList.add("escondido");
+        fluxoPresencaLivre?.classList.remove("escondido");
+        if (subtituloPresenca) {
+            subtituloPresenca.textContent = "Será uma honra ter você conosco!";
+        }
+        atualizarInterfaceLista();
+    }
+}
+
+function mostrarPassoEscolherFamilia() {
+    passoEscolherFamilia?.classList.remove("escondido");
+    passoMembrosFamilia?.classList.add("escondido");
+    familiaSelecionadaId = null;
+    membrosFamiliaSelecionada = [];
+}
+
+function renderizarListaFamilias() {
+    if (!listaFamiliasConvidadas) return;
+    const filtro = (buscaFamilia?.value || "").trim().toLowerCase();
+    const filtradas = familiasConvidadasCache.filter(f =>
+        !filtro || String(f.nome || "").toLowerCase().includes(filtro)
+    );
+
+    listaFamiliasConvidadas.innerHTML = "";
+    if (!filtradas.length) {
+        avisoFamiliasVazio?.classList.remove("escondido");
+        return;
+    }
+    avisoFamiliasVazio?.classList.add("escondido");
+
+    filtradas.forEach(familia => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-familia-item" + (familia.jaRespondida ? " ja-respondida" : "");
+        btn.disabled = !!familia.jaRespondida;
+        const nome = document.createElement("span");
+        nome.className = "nome-familia-item";
+        nome.textContent = familia.nome;
+        btn.appendChild(nome);
+        if (familia.jaRespondida) {
+            const badge = document.createElement("small");
+            badge.textContent = "Já confirmou";
+            btn.appendChild(badge);
+        }
+        btn.addEventListener("click", () => selecionarFamiliaConvidada(familia.id));
+        li.appendChild(btn);
+        listaFamiliasConvidadas.appendChild(li);
+    });
+}
+
+buscaFamilia?.addEventListener("input", renderizarListaFamilias);
+
+btnVoltarFamilias?.addEventListener("click", () => {
+    mostrarPassoEscolherFamilia();
+    renderizarListaFamilias();
+});
+
+async function selecionarFamiliaConvidada(familiaId) {
+    try {
+        const res = await fetch(`${API_BASE}/api/presenca/familias/${familiaId}`, {
+            headers: apiHeaders({ Accept: "application/json" })
+        });
+        const corpo = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            throw new Error(typeof corpo === "string" ? corpo : corpo.message || "Família não encontrada");
+        }
+        if (corpo.jaRespondida) {
+            toast("Esta família já confirmou a presença.", "info");
+            iniciarFluxoPresenca();
+            return;
+        }
+
+        familiaSelecionadaId = Number(corpo.id);
+        membrosFamiliaSelecionada = (corpo.membros || []).map(m => ({
+            membroId: Number(m.id),
+            nome: m.nome,
+            idade: m.idade,
+            confirmado: true
+        }));
+
+        if (nomeFamiliaSelecionada) nomeFamiliaSelecionada.textContent = corpo.nome || "";
+        passoEscolherFamilia?.classList.add("escondido");
+        passoMembrosFamilia?.classList.remove("escondido");
+        renderizarMembrosFamiliaBloqueada();
+    } catch (erro) {
+        toast(erro.message || "Não foi possível abrir a família.", "erro");
+    }
+}
+
+function renderizarMembrosFamiliaBloqueada() {
+    if (!listaMembrosFamilia) return;
+    listaMembrosFamilia.innerHTML = "";
+
+    if (!membrosFamiliaSelecionada.length) {
+        listaMembrosFamilia.innerHTML = `<p class="lista-vazia-aviso">Esta família ainda não tem nomes cadastrados.</p>`;
+        if (btnEnviarFamiliaBloqueada) btnEnviarFamiliaBloqueada.disabled = true;
+        return;
+    }
+
+    if (btnEnviarFamiliaBloqueada) btnEnviarFamiliaBloqueada.disabled = false;
+
+    membrosFamiliaSelecionada.forEach((membro, index) => {
+        const li = document.createElement("li");
+        if (!membro.confirmado) li.classList.add("membro-nao-vai");
+
+        const span = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = membro.nome;
+        span.append(strong);
+        const idadeTxt = membro.idade != null ? ` (${membro.idade} anos)` : "";
+        span.append(document.createTextNode(
+            `${idadeTxt} — ${membro.confirmado ? "Vai" : "Não vai"}`
+        ));
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-remover-membro";
+        btn.setAttribute("aria-label", membro.confirmado ? "Marcar que não vai" : "Marcar que vai");
+        btn.textContent = membro.confirmado ? "×" : "↩";
+        btn.title = membro.confirmado ? "Não vai" : "Voltar a confirmar";
+        btn.addEventListener("click", () => {
+            membrosFamiliaSelecionada[index].confirmado = !membrosFamiliaSelecionada[index].confirmado;
+            renderizarMembrosFamiliaBloqueada();
+        });
+
+        li.append(span, btn);
+        listaMembrosFamilia.appendChild(li);
+    });
+}
+
+btnEnviarFamiliaBloqueada?.addEventListener("click", () => {
+    if (!familiaSelecionadaId || !membrosFamiliaSelecionada.length) {
+        toast("Selecione sua família para confirmar.", "erro");
+        return;
+    }
+
+    spinnerBloqueada?.classList.remove("escondido");
+    if (btnTextoBloqueada) btnTextoBloqueada.textContent = "Confirmando...";
+    btnEnviarFamiliaBloqueada.disabled = true;
+
+    const payload = {
+        familiaId: familiaSelecionadaId,
+        membros: membrosFamiliaSelecionada.map(m => ({
+            membroId: m.membroId,
+            confirmado: !!m.confirmado
+        }))
+    };
+
+    fetch(`${API_BASE}/api/presenca/confirmar-familia`, {
+        method: "POST",
+        headers: apiHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(payload)
+    })
+        .then(async resposta => {
+            const corpo = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) {
+                const msg = typeof corpo === "string" ? corpo : corpo.message || "Erro ao confirmar presença";
+                throw new Error(msg);
+            }
+            toast((corpo && corpo.mensagem) || "Presença confirmada com sucesso! Muito obrigado. ✨", "sucesso");
+            fecharModal(modalPresenca);
+        })
+        .catch(erro => {
+            toast(erro.message || "Não foi possível confirmar. Tente novamente.", "erro");
+        })
+        .finally(() => {
+            spinnerBloqueada?.classList.add("escondido");
+            if (btnTextoBloqueada) btnTextoBloqueada.textContent = "Confirmar presença";
+            btnEnviarFamiliaBloqueada.disabled = membrosFamiliaSelecionada.length === 0;
+        });
+});
+
+/* --- Modo livre (legado) --- */
 const btnAdicionarMembro = document.getElementById("btn-adicionar-membro");
 const btnEnviarFamilia = document.getElementById("btn-enviar-familia");
 const listaFamiliaVisual = document.getElementById("lista-familia-visual");
-
 const campoNome = document.getElementById("nome-convidado");
 const campoIdade = document.getElementById("idade-convidado");
-
-// 2. A NOSSA BANDEJA (O ARRAY NA MEMÓRIA)
-// É aqui que os familiares vão ficar guardados temporariamente antes de irem pro Spring Boot
 let listaFamilia = [];
 
-// 3. FUNÇÃO QUE ATUALIZA A TELA (IMPRIME OS NOMES NA CAIXINHA)
 function atualizarInterfaceLista() {
-    // Limpa a lista visual para não duplicar os nomes antigos
+    if (!listaFamiliaVisual || !btnEnviarFamilia) return;
     listaFamiliaVisual.innerHTML = "";
 
-    // Se a lista estiver vazia, recoloca o aviso cinza e bloqueia o botão final
     if (listaFamilia.length === 0) {
         listaFamiliaVisual.innerHTML = `<p class="lista-vazia-aviso">Nenhum membro adicionado ainda</p>`;
         btnEnviarFamilia.disabled = true;
         return;
     }
 
-    // Se tiver gente na lista, libera o botão de confirmar a família inteira
     btnEnviarFamilia.disabled = false;
 
-    // Roda cada membro da nossa memória e desenha ele na tela com um botão de "X" para remover
     listaFamilia.forEach((membro, index) => {
         const li = document.createElement("li");
         const span = document.createElement("span");
@@ -1278,10 +1481,7 @@ function atualizarInterfaceLista() {
     });
 }
 
-// ============================================================================
-// 4. AÇÃO DO BOTÃO "➕ ADICIONAR À LISTA" (ATUALIZADO PARA CASAR COM O MODEL)
-// ============================================================================
-btnAdicionarMembro.addEventListener("click", () => {
+btnAdicionarMembro?.addEventListener("click", () => {
     if (!campoNome.value || !campoIdade.value) {
         toast("Preencha o Nome e a Idade antes de adicionar.", "erro");
         return;
@@ -1290,66 +1490,54 @@ btnAdicionarMembro.addEventListener("click", () => {
     const radioStatus = document.querySelector('input[name="status-presenca"]:checked').value;
     const estaConfirmado = radioStatus === "sim";
 
-    const novoMembro = {
+    listaFamilia.push({
         nomeConvidado: campoNome.value,
         idade: parseInt(campoIdade.value),
         confirmado: estaConfirmado
-    };
-
-    listaFamilia.push(novoMembro);
+    });
     atualizarInterfaceLista();
 
-    // Limpa os campos para o próximo
     campoNome.value = "";
     campoIdade.value = "";
     document.querySelector('input[name="status-presenca"][value="sim"]').checked = true;
 });
 
-// 5. FUNÇÃO PARA REMOVER ALGUÉM CASO O USUÁRIO DIGITE ERRADO
-// Usamos o 'window.' para garantir que o HTML encontre a função pelo 'onclick'
 window.removerMembroDaLista = function (index) {
-    listaFamilia.splice(index, 1); // Remove o elemento da memória usando a posição dele (index)
-    atualizarInterfaceLista(); // Atualiza a tela instantaneamente
+    listaFamilia.splice(index, 1);
+    atualizarInterfaceLista();
 };
 
-// 6. AÇÃO DO BOTÃO FINAL "🚀 CONFIRMAR FAMÍLIA INTEIRA" (COM SPINNER DE CARREGAMENTO)
-btnEnviarFamilia.addEventListener("click", () => {
-
-    // Captura os elementos do spinner e do texto de dentro do botão
+btnEnviarFamilia?.addEventListener("click", () => {
     const spinner = document.getElementById("spinner");
     const btnTexto = document.getElementById("btn-texto");
 
-    // 1. ATIVA O MODO CARREGANDO: Mostra o spinner, muda o texto e desativa o botão para evitar cliques duplos
-    spinner.classList.remove("escondido");
-    btnTexto.innerText = "Confirmando presença, aguarde...";
+    spinner?.classList.remove("escondido");
+    if (btnTexto) btnTexto.innerText = "Confirmando presença, aguarde...";
     btnEnviarFamilia.disabled = true;
-
-    console.log("Enviando para o Spring Boot:", listaFamilia);
 
     fetch(`${API_BASE}/api/presenca/confirmar-familia`, {
         method: "POST",
-        headers: apiHeaders({
-            "Content-Type": "application/json"
-        }),
+        headers: apiHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(listaFamilia)
     })
-        .then(resposta => {
+        .then(async resposta => {
             if (resposta.ok) {
                 toast("Presença confirmada com sucesso! Muito obrigado. ✨", "sucesso");
                 listaFamilia = [];
                 atualizarInterfaceLista();
                 fecharModal(modalPresenca);
             } else {
-                toast("Ops! Erro ao enviar os dados. Tente novamente.", "erro");
+                const corpo = await resposta.json().catch(() => ({}));
+                const msg = typeof corpo === "string" ? corpo : corpo.message || "Ops! Erro ao enviar os dados.";
+                toast(msg, "erro");
             }
         })
-        .catch(erro => {
-            console.error("Erro de conexão:", erro);
+        .catch(() => {
             toast("Não foi possível conectar ao servidor. Tente novamente em instantes.", "erro");
         })
         .finally(() => {
-            spinner.classList.add("escondido");
-            btnTexto.innerText = "Confirmar Pessoa(s)!";
+            spinner?.classList.add("escondido");
+            if (btnTexto) btnTexto.innerText = "Confirmar Pessoa(s)!";
             btnEnviarFamilia.disabled = listaFamilia.length === 0;
         });
 });

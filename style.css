@@ -2013,6 +2013,87 @@ button.linha-interacao:focus-visible,
     font-style: italic;
 }
 
+/* RSVP por família pré-cadastrada */
+.lista-familias-convidadas {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-familia-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--cor-borda-suave);
+    border-radius: var(--raio-ui);
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: "Playfair", serif;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-familia-item:hover:not(:disabled) {
+    border-color: var(--cor-verde);
+    background: var(--cor-fundo-bege);
+}
+
+.btn-familia-item:disabled,
+.btn-familia-item.ja-respondida {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.btn-familia-item small {
+    font-family: sans-serif;
+    font-size: 11px;
+    color: var(--cor-texto-suave);
+    white-space: nowrap;
+}
+
+.btn-voltar-familias {
+    background: none;
+    border: none;
+    color: var(--cor-verde);
+    font-family: "Playfair", serif;
+    font-size: 14px;
+    padding: 0;
+    margin: 0 0 12px;
+    cursor: pointer;
+}
+
+.familia-selecionada-titulo {
+    margin: 0 0 6px;
+    font-family: "Playfair", serif;
+    color: var(--cor-texto);
+    font-size: 15px;
+}
+
+.dica-membros-familia {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--cor-texto-suave);
+}
+
+.container-familia-adicionada li.membro-nao-vai span {
+    text-decoration: line-through;
+    color: var(--cor-texto-fraco);
+}
+
+.container-familia-adicionada {
+    max-height: 220px;
+}
+
 /* Estado desabilitado do botão de confirmação final */
 .btn-enviar-presenca:disabled {
     background-color: var(--cor-borda);

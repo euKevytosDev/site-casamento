@@ -705,6 +705,45 @@ button,
     box-shadow: var(--shadow);
 }
 
+.form-familia-admin textarea {
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+}
+
+.lista-familias-admin {
+    display: grid;
+    gap: 12px;
+}
+
+.card-familia-admin {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: var(--bg, #fff);
+}
+
+.card-familia-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.membros-familia-admin {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted, #666);
+    line-height: 1.45;
+}
+
+.acoes-familia-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .card-painel h2 {
     margin: 0 0 18px;
     color: var(--text);

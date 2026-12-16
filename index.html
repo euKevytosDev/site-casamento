@@ -324,64 +324,90 @@
 
                 <p id="prazo-confirmacao" class="prazo-confirmacao" hidden></p>
                 <h3>Confirmar Presença</h3>
-                <p class="subtitulo-modal">Será uma honra ter você conosco!</p>
+                <p class="subtitulo-modal" id="subtitulo-presenca">Será uma honra ter você conosco!</p>
 
-                <!-- 1. Formulário para capturar UM membro por vez -->
-                <form id="form-presenca">
-                    <div class="grupo-campo">
-                        <label for="nome-convidado">Nome Completo:</label>
-                        <input type="text" id="nome-convidado" placeholder="Digite seu nome e sobrenome" required>
+                <!-- Modo bloqueado: convidado escolhe a família pré-cadastrada -->
+                <div id="fluxo-presenca-bloqueado" class="escondido">
+                    <div id="passo-escolher-familia">
+                        <div class="grupo-campo">
+                            <label for="busca-familia">Sua família</label>
+                            <input type="search" id="busca-familia" placeholder="Digite para filtrar..." autocomplete="off">
+                        </div>
+                        <ul id="lista-familias-convidadas" class="lista-familias-convidadas"></ul>
+                        <p id="aviso-familias-vazio" class="lista-vazia-aviso escondido">Nenhuma família encontrada.</p>
                     </div>
 
-                    <div class="linha-campos-duplos">
-                        <div class="grupo-campo campo-idade">
-                            <label for="idade-convidado">Idade:</label>
-                            <input type="number" id="idade-convidado" placeholder="Ex: 25" required min="0" max="120">
+                    <div id="passo-membros-familia" class="escondido">
+                        <button type="button" id="btn-voltar-familias" class="btn-voltar-familias">← Trocar família</button>
+                        <p class="familia-selecionada-titulo">Família: <strong id="nome-familia-selecionada"></strong></p>
+                        <p class="dica-membros-familia">Todos começam como “vão”. Toque no × se alguém não puder ir.</p>
+                        <div class="container-familia-adicionada">
+                            <h4>Convidados</h4>
+                            <ul id="lista-membros-familia"></ul>
                         </div>
-
-                        <div class="grupo-campo campo-status">
-                            <label>Vai ao evento?</label>
-                            <div class="opcoes-radio"
-                                style="display: flex !important; flex-direction: column !important; gap: 12px !important; margin-top: 10px !important; text-align: left !important;">
-
-                                <label class="radio-label-item"
-                                    style="display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 8px !important; margin-top: 0 !important; margin-bottom: 0 !important; margin-left: 0 !important; width: auto !important; cursor: pointer !important;">
-                                    <input type="radio" name="status-presenca" value="sim" checked
-                                        style="margin: 0 !important; padding: 0 !important; width: auto !important;">
-                                    <span
-                                        style="font-family: 'Playfair', serif !important; font-size: 15px !important; color: #433f3f !important; margin-left: 4px !important;">Sim</span>
-                                </label>
-
-                                <label class="radio-label-item"
-                                    style="display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 8px !important; margin-top: 0 !important; margin-bottom: 0 !important; margin-left: 0 !important; width: auto !important; cursor: pointer !important;">
-                                    <input type="radio" name="status-presenca" value="nao"
-                                        style="margin: 0 !important; padding: 0 !important; width: auto !important;">
-                                    <span
-                                        style="font-family: 'Playfair', serif !important; font-size: 15px !important; color: #433f3f !important; margin-left: 4px !important;">Não</span>
-                                </label>
-
-                            </div>
-                        </div>
+                        <button type="button" id="btn-enviar-familia-bloqueada" class="btn-enviar-presenca" disabled>
+                            <span id="btn-texto-bloqueada">Confirmar presença</span>
+                            <div id="spinner-bloqueada" class="spinner escondido"></div>
+                        </button>
                     </div>
-
-                    <button type="button" id="btn-adicionar-membro" class="btn-adicionar">
-                        ➕ Adicionar à Lista
-                    </button>
-                </form>
-
-                <!-- 2. Área visual onde a família vai aparecendo -->
-                <div class="container-familia-adicionada">
-                    <h4>Adicionado</h4>
-                    <ul id="lista-familia-visual">
-                        <p class="lista-vazia-aviso">Nenhum membro adicionado ainda</p>
-                    </ul>
                 </div>
 
-                <!-- 3. Botão final que dispara a bandeja inteira para o Spring Boot -->
-                <button type="button" id="btn-enviar-familia" class="btn-enviar-presenca" disabled>
-                    <span id="btn-texto">Confirmar Pessoa(s)!</span>
-                    <div id="spinner" class="spinner escondido"></div>
-                </button>
+                <!-- Modo livre (legado): só quando o casal ainda não cadastrou famílias -->
+                <div id="fluxo-presenca-livre">
+                    <form id="form-presenca">
+                        <div class="grupo-campo">
+                            <label for="nome-convidado">Nome Completo:</label>
+                            <input type="text" id="nome-convidado" placeholder="Digite seu nome e sobrenome" required>
+                        </div>
+
+                        <div class="linha-campos-duplos">
+                            <div class="grupo-campo campo-idade">
+                                <label for="idade-convidado">Idade:</label>
+                                <input type="number" id="idade-convidado" placeholder="Ex: 25" required min="0" max="120">
+                            </div>
+
+                            <div class="grupo-campo campo-status">
+                                <label>Vai ao evento?</label>
+                                <div class="opcoes-radio"
+                                    style="display: flex !important; flex-direction: column !important; gap: 12px !important; margin-top: 10px !important; text-align: left !important;">
+
+                                    <label class="radio-label-item"
+                                        style="display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 8px !important; margin-top: 0 !important; margin-bottom: 0 !important; margin-left: 0 !important; width: auto !important; cursor: pointer !important;">
+                                        <input type="radio" name="status-presenca" value="sim" checked
+                                            style="margin: 0 !important; padding: 0 !important; width: auto !important;">
+                                        <span
+                                            style="font-family: 'Playfair', serif !important; font-size: 15px !important; color: #433f3f !important; margin-left: 4px !important;">Sim</span>
+                                    </label>
+
+                                    <label class="radio-label-item"
+                                        style="display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 8px !important; margin-top: 0 !important; margin-bottom: 0 !important; margin-left: 0 !important; width: auto !important; cursor: pointer !important;">
+                                        <input type="radio" name="status-presenca" value="nao"
+                                            style="margin: 0 !important; padding: 0 !important; width: auto !important;">
+                                        <span
+                                            style="font-family: 'Playfair', serif !important; font-size: 15px !important; color: #433f3f !important; margin-left: 4px !important;">Não</span>
+                                    </label>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-adicionar-membro" class="btn-adicionar">
+                            ➕ Adicionar à Lista
+                        </button>
+                    </form>
+
+                    <div class="container-familia-adicionada">
+                        <h4>Adicionado</h4>
+                        <ul id="lista-familia-visual">
+                            <p class="lista-vazia-aviso">Nenhum membro adicionado ainda</p>
+                        </ul>
+                    </div>
+
+                    <button type="button" id="btn-enviar-familia" class="btn-enviar-presenca" disabled>
+                        <span id="btn-texto">Confirmar Pessoa(s)!</span>
+                        <div id="spinner" class="spinner escondido"></div>
+                    </button>
+                </div>
             </div>
         </div>
 
