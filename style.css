@@ -2664,6 +2664,17 @@ button.linha-interacao:focus-visible,
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
+.credito-noivo {
+    display: inline-block;
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.95);
+    font-family: "Playfair", serif;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: none;
+}
+
 .desenvolvedor-rodape a {
     color: rgba(255, 255, 255, 0.92);
     text-decoration: none;

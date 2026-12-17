@@ -354,6 +354,22 @@ function aplicarConfigDoSite() {
     aplicarFotosDoSite(c);
     atualizarOpcaoCartaoPresente(c);
     atualizarPrazoConfirmacao(c);
+    aplicarCreditoRodape();
+}
+
+function aplicarCreditoRodape() {
+    const el = document.getElementById("credito-rodape");
+    if (!el) return;
+    if (ehSiteVitrine()) {
+        el.innerHTML =
+            "© 2026 Rafaella &amp; Kevin<br>" +
+            '<span class="credito-noivo">Feito pelo Noivo · Dev Raian Kevin</span>';
+        return;
+    }
+    el.innerHTML =
+        "© 2026 Loven. Todos os direitos reservados.<br>" +
+        "Loven Tecnologia LTDA<br>" +
+        "Feito com ♥ para o seu grande dia.";
 }
 
 function formatarDataLimiteConfirmacao(iso) {
