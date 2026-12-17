@@ -1260,7 +1260,7 @@ function prepararModalPresencaCarregando() {
     passoMembrosFamilia?.classList.add("escondido");
     loadingFamiliasPresenca?.classList.remove("escondido");
     if (subtituloPresenca) {
-        subtituloPresenca.textContent = "Selecione sua família na lista. Só entram os nomes que o casal convidou.";
+        subtituloPresenca.textContent = "Selecione sua família na lista!";
     }
     if (buscaFamilia) buscaFamilia.value = "";
     familiaSelecionadaId = null;
@@ -1288,7 +1288,7 @@ async function iniciarFluxoPresenca() {
         fluxoPresencaBloqueado?.classList.remove("escondido");
         fluxoPresencaLivre?.classList.add("escondido");
         if (subtituloPresenca) {
-            subtituloPresenca.textContent = "Selecione sua família na lista. Só entram os nomes que o casal convidou.";
+            subtituloPresenca.textContent = "Selecione sua família na lista!";
         }
         mostrarPassoEscolherFamilia();
         renderizarListaFamilias();
