@@ -1211,6 +1211,7 @@ const fluxoPresencaBloqueado = document.getElementById("fluxo-presenca-bloqueado
 const fluxoPresencaLivre = document.getElementById("fluxo-presenca-livre");
 const passoEscolherFamilia = document.getElementById("passo-escolher-familia");
 const passoMembrosFamilia = document.getElementById("passo-membros-familia");
+const loadingFamiliasPresenca = document.getElementById("loading-familias-presenca");
 const listaFamiliasConvidadas = document.getElementById("lista-familias-convidadas");
 const avisoFamiliasVazio = document.getElementById("aviso-familias-vazio");
 const buscaFamilia = document.getElementById("busca-familia");
@@ -1226,8 +1227,17 @@ let modoPresencaBloqueado = false;
 let familiaSelecionadaId = null;
 let membrosFamiliaSelecionada = [];
 
+function normalizarBusca(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
 botaoPresenca.addEventListener("click", () => {
     atualizarPrazoConfirmacao(window.SITE_CONFIG);
+    prepararModalPresencaCarregando();
     abrirModal(modalPresenca);
     iniciarFluxoPresenca();
 });
@@ -1242,10 +1252,23 @@ window.addEventListener("click", (evento) => {
     }
 });
 
-async function iniciarFluxoPresenca() {
+function prepararModalPresencaCarregando() {
+    // Evita flash do formulário antigo (nomes avulsos) enquanto a API responde.
+    fluxoPresencaLivre?.classList.add("escondido");
+    fluxoPresencaBloqueado?.classList.remove("escondido");
+    passoEscolherFamilia?.classList.add("escondido");
+    passoMembrosFamilia?.classList.add("escondido");
+    loadingFamiliasPresenca?.classList.remove("escondido");
+    if (subtituloPresenca) {
+        subtituloPresenca.textContent = "Selecione sua família na lista. Só entram os nomes que o casal convidou.";
+    }
+    if (buscaFamilia) buscaFamilia.value = "";
     familiaSelecionadaId = null;
     membrosFamiliaSelecionada = [];
-    if (buscaFamilia) buscaFamilia.value = "";
+}
+
+async function iniciarFluxoPresenca() {
+    prepararModalPresencaCarregando();
     try {
         const res = await fetch(`${API_BASE}/api/presenca/familias`, {
             headers: apiHeaders({ Accept: "application/json" })
@@ -1259,6 +1282,8 @@ async function iniciarFluxoPresenca() {
         familiasConvidadasCache = [];
     }
 
+    loadingFamiliasPresenca?.classList.add("escondido");
+
     if (modoPresencaBloqueado) {
         fluxoPresencaBloqueado?.classList.remove("escondido");
         fluxoPresencaLivre?.classList.add("escondido");
@@ -1267,6 +1292,7 @@ async function iniciarFluxoPresenca() {
         }
         mostrarPassoEscolherFamilia();
         renderizarListaFamilias();
+        buscaFamilia?.focus();
     } else {
         fluxoPresencaBloqueado?.classList.add("escondido");
         fluxoPresencaLivre?.classList.remove("escondido");
@@ -1278,6 +1304,7 @@ async function iniciarFluxoPresenca() {
 }
 
 function mostrarPassoEscolherFamilia() {
+    loadingFamiliasPresenca?.classList.add("escondido");
     passoEscolherFamilia?.classList.remove("escondido");
     passoMembrosFamilia?.classList.add("escondido");
     familiaSelecionadaId = null;
@@ -1289,13 +1316,19 @@ function ordenarFamiliasAlfabetico(lista) {
     return [...lista].sort((a, b) => collator.compare(String(a.nome || ""), String(b.nome || "")));
 }
 
+function familiaCorrespondeBusca(familia, filtroNorm) {
+    if (!filtroNorm) return true;
+    const nomeFam = normalizarBusca(familia.nome);
+    if (nomeFam.includes(filtroNorm)) return true;
+    // também busca nos nomes “soltos” do rótulo (ex.: patricia em “Casal Juninho e Patrícia”)
+    return nomeFam.split(/\s+/).some(parte => parte.includes(filtroNorm) || filtroNorm.includes(parte));
+}
+
 function renderizarListaFamilias() {
     if (!listaFamiliasConvidadas) return;
-    const filtro = (buscaFamilia?.value || "").trim().toLowerCase();
+    const filtroNorm = normalizarBusca(buscaFamilia?.value || "");
     const filtradas = ordenarFamiliasAlfabetico(
-        familiasConvidadasCache.filter(f =>
-            !filtro || String(f.nome || "").toLowerCase().includes(filtro)
-        )
+        familiasConvidadasCache.filter(f => familiaCorrespondeBusca(f, filtroNorm))
     );
 
     listaFamiliasConvidadas.innerHTML = "";

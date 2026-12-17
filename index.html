@@ -327,11 +327,12 @@
                 <p class="subtitulo-modal" id="subtitulo-presenca">Será uma honra ter você conosco!</p>
 
                 <!-- Modo bloqueado: convidado escolhe a família pré-cadastrada -->
-                <div id="fluxo-presenca-bloqueado" class="escondido">
-                    <div id="passo-escolher-familia">
+                <div id="fluxo-presenca-bloqueado">
+                    <p id="loading-familias-presenca" class="lista-vazia-aviso">Carregando famílias...</p>
+                    <div id="passo-escolher-familia" class="escondido">
                         <div class="grupo-campo">
                             <label for="busca-familia">Sua família</label>
-                            <input type="search" id="busca-familia" placeholder="Digite para filtrar..." autocomplete="off">
+                            <input type="search" id="busca-familia" placeholder="Ex.: patricia (com ou sem acento)" autocomplete="off">
                         </div>
                         <ul id="lista-familias-convidadas" class="lista-familias-convidadas"></ul>
                         <p id="aviso-familias-vazio" class="lista-vazia-aviso escondido">Nenhuma família encontrada.</p>
@@ -353,7 +354,7 @@
                 </div>
 
                 <!-- Modo livre (legado): só quando o casal ainda não cadastrou famílias -->
-                <div id="fluxo-presenca-livre">
+                <div id="fluxo-presenca-livre" class="escondido">
                     <form id="form-presenca">
                         <div class="grupo-campo">
                             <label for="nome-convidado">Nome Completo:</label>
