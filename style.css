@@ -3462,9 +3462,13 @@ button.linha-interacao:focus-visible,
     }
 
     .desenvolvedor-rodape {
-        font-size: 12px;
+        font-size: 13.5px;
         max-width: 420px;
         line-height: 1.7;
+    }
+
+    .credito-noivo {
+        font-size: 14.5px;
     }
 
     .btn-painel {
