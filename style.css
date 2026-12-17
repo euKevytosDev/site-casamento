@@ -2654,23 +2654,23 @@ button.linha-interacao:focus-visible,
 
 .desenvolvedor-rodape {
     margin: 0;
-    max-width: 340px;
-    color: rgba(255, 255, 255, 0.82);
-    font-size: 11px;
-    letter-spacing: 0.2px;
+    max-width: 360px;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 12.5px;
+    letter-spacing: 0.25px;
     font-family: "Playfair", serif;
     font-style: normal;
-    line-height: 1.65;
+    line-height: 1.7;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .credito-noivo {
     display: inline-block;
-    margin-top: 4px;
-    color: rgba(255, 255, 255, 0.95);
+    margin-top: 5px;
+    color: rgba(255, 255, 255, 0.96);
     font-family: "Playfair", serif;
     font-style: italic;
-    font-size: 12px;
+    font-size: 13.5px;
     letter-spacing: 0.08em;
     text-transform: none;
 }
