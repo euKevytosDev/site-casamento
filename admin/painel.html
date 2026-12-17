@@ -353,6 +353,7 @@
                                     <th>Valor/cota</th>
                                     <th>Total</th>
                                     <th>Data</th>
+                                    <th></th>
                                 </tr>
                             </thead>
                             <tbody id="tabela-historico"></tbody>
@@ -1584,7 +1585,7 @@
                 `;
 
                 if (!lista.length) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="vazio">Nenhuma cota confirmada ainda.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" class="vazio">Nenhuma cota confirmada ainda.</td></tr>`;
                     return;
                 }
 
@@ -1596,11 +1597,34 @@
                         <td>${formatarValor(item.valorCota)}</td>
                         <td>${formatarValor(item.valorTotal)}</td>
                         <td>${formatarData(item.dataCompra)}</td>
+                        <td>
+                            <button type="button" class="btn-perigo btn-apagar-historico" data-id="${Number(item.id)}" title="Apagar histórico" aria-label="Apagar">×</button>
+                        </td>
                     </tr>
                 `).join("");
+
+                tbody.querySelectorAll(".btn-apagar-historico").forEach(btn => {
+                    btn.addEventListener("click", () => excluirHistorico(Number(btn.dataset.id)));
+                });
             } catch (erro) {
-                tbody.innerHTML = `<tr><td colspan="6" class="vazio">${escapeHtml(erro.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="vazio">${escapeHtml(erro.message)}</td></tr>`;
                 resumo.innerHTML = "";
+            }
+        }
+
+        async function excluirHistorico(id) {
+            if (!id) return;
+            if (!confirm("Apagar este registro do histórico? As cotas voltam para o presente.")) return;
+            try {
+                const resposta = await apiFetch(`/api/admin/historico-compras/${id}`, { method: "DELETE" });
+                if (!resposta.ok && resposta.status !== 204) {
+                    throw new Error(await lerErro(resposta));
+                }
+                toast("Histórico removido", "sucesso");
+                await carregarHistorico();
+                if (typeof carregarPresentes === "function") await carregarPresentes();
+            } catch (erro) {
+                toast(erro.message || "Não foi possível apagar", "erro");
             }
         }
 
